@@ -56,7 +56,7 @@ CMakeLists.txt      Build configuration
 
 ## Roadmap
 
-- [ ] Fix the fisheye effect
+- [ ] Fix the fisheye effect (DONE)
 - [ ] Replace per-pixel ray stepping with grid DDA
 - [ ] Shade vertical and horizontal wall faces differently
 - [ ] Handle rays that don't hit any wall
