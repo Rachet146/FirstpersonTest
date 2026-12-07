@@ -122,7 +122,7 @@ public:
     float distance;
     float k = 10240.0f;
     float drawpoint;
-
+    float angle;
 
     void Cast(Map& map)
     {
@@ -136,7 +136,7 @@ public:
         float yIncrement = dy / steps;
 
         Vector2 currentPoint = origin;
-
+    
         for (int i = 0; i <= steps; i++)
         {
             Vector2 gridPoint = Vector2(std::floor(currentPoint.x / 32), std::floor(currentPoint.y / 32));
@@ -154,6 +154,7 @@ public:
                 hitPoint = Vector2(currentPoint.x, currentPoint.y);
                 tile.outsideRect.SetColor(SDL_Color{255, 0, 0, 255});
                 distance = sqrt(pow((hitPoint-origin).x, 2) + pow((hitPoint-origin).y, 2));
+                distance *= cos(angle);
                 if(distance < 32)
                 {
                     h = 360;
@@ -217,11 +218,10 @@ class Player
             float angle = -ViewAngle / 2.0f + i * angleIncrement;
             rays[i].origin = position + Vector2(8, 8);
             rays[i].endpoint = position + Vector2(8, 8) + Vector2(std::cos(rotation + angle) * 600, std::sin(rotation + angle) * 600);
+            rays[i].angle = angle; //No me esperaba que corregir el efecto ojo de pez fuera tan facil
 
-            // 1. Cast the ray immediately with the updated origin/endpoint
             rays[i].Cast(map);
 
-            // 2. Set the line using the fresh hit data
             lines[i].SetLine(rays[i].origin, rays[i].hit ? rays[i].hitPoint : rays[i].endpoint);
         }
     }
@@ -299,6 +299,7 @@ class Displayer
 
     void UpdateDisplay(SDL_Renderer* renderer, Player& player)
     {
+        //Dato curioso, la primera vez no sabia que esto funcionaria, lo puse para ver solo uno. Todavia me cuesta entender que fucnione bien. If it works it works ig.
         for(int i = 0; i < player.rays.size(); i++)
         {
             int block = i*(320/player.rays.size()) + 320;
